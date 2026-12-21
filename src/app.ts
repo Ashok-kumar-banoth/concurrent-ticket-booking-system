@@ -1,0 +1,32 @@
+import express from 'express';
+import helmet from 'helmet';
+import {rateLimit} from 'express-rate-limit';
+import {randomUUID} from 'node:crypto';
+import {z} from 'zod';
+import {pool,transaction,Fault} from './db';
+import {authenticate,register,login} from './auth';
+import {reserve,transition} from './booking';
+const credentials=z.object({email:z.email().max(254),password:z.string().min(12).max(128)}).strict();
+const positive=z.coerce.number().int().positive().max(2147483647);
+const bookingId=z.uuid();
+export function createApp(){
+ const app=express();app.disable('x-powered-by');app.use(helmet());app.use(express.json({limit:'16kb'}));
+ app.use((req,res,next)=>{const id=randomUUID(),start=performance.now();res.setHeader('X-Request-ID',id);res.on('finish',()=>console.log(JSON.stringify({id,method:req.method,path:req.path,status:res.statusCode,ms:Math.round(performance.now()-start)})));next()});
+ const limiter=rateLimit({windowMs:60000,limit:30,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'RATE_LIMIT'}});
+ app.get('/api/health',async(_q,r)=>{await pool.query('SELECT 1');r.json({ok:true})});
+ app.post('/api/register',limiter,async(q,r)=>{const b=credentials.parse(q.body);await register(b.email,b.password);r.status(201).json({ok:true})});
+ app.post('/api/login',limiter,async(q,r)=>{const b=credentials.parse(q.body);r.json(await login(b.email,b.password))});
+ app.post('/api/logout',async(q,r)=>{const u=await authenticate(q.headers.authorization);await pool.query('DELETE FROM sessions WHERE token_hash=$1',[u.tokenHash]);r.status(204).end()});
+ app.get('/api/events',async(_q,r)=>r.json((await pool.query('SELECT e.*,v.name AS venue FROM events e JOIN venues v ON v.id=e.venue_id WHERE starts_at>clock_timestamp() ORDER BY starts_at LIMIT 100')).rows));
+ app.get('/api/events/:id/seats',async(q,r)=>r.json((await pool.query("SELECT i.seat_id,s.label,CASE WHEN i.state='held' AND i.expires_at<=clock_timestamp() THEN 'available' ELSE i.state END AS state FROM inventory i JOIN seats s ON s.id=i.seat_id WHERE i.event_id=$1 ORDER BY s.id",[positive.parse(q.params.id)])).rows));
+ app.get('/api/bookings',async(q,r)=>{const u=await authenticate(q.headers.authorization);r.json((await pool.query("SELECT b.id,e.name,b.expires_at,CASE WHEN b.status='held' AND b.expires_at<=clock_timestamp() THEN 'expired' ELSE b.status END status, array_agg(s.label ORDER BY s.id) seats, sum(bs.price_cents)::int total_cents FROM bookings b JOIN events e ON e.id=b.event_id JOIN booking_seats bs ON bs.booking_id=b.id JOIN seats s ON s.id=bs.seat_id WHERE b.user_id=$1 GROUP BY b.id,e.name ORDER BY b.created_at DESC LIMIT 100",[u.id])).rows)});
+ app.post('/api/reservations',async(q,r)=>{const u=await authenticate(q.headers.authorization),b=z.object({eventId:positive,seats:z.array(positive).min(1).max(8),strategy:z.enum(['optimistic','pessimistic']).default('pessimistic')}).strict().parse(q.body);r.status(201).json(await reserve(u.id,b.eventId,b.seats,q.get('Idempotency-Key')||'',b.strategy))});
+ for(const action of ['confirm','cancel'] as const)app.post('/api/bookings/:id/'+action,async(q,r)=>{const u=await authenticate(q.headers.authorization);r.json(await transition(u.id,bookingId.parse(q.params.id),q.get('Idempotency-Key')||'',action))});
+ const admin=async(header?:string)=>{const u=await authenticate(header);if(u.role!=='admin')throw new Fault(403,'FORBIDDEN')};
+ app.post('/api/admin/venues',async(q,r)=>{await admin(q.headers.authorization);const b=z.object({name:z.string().trim().min(1).max(100),rows:z.number().int().min(1).max(20),columns:z.number().int().min(1).max(30)}).strict().parse(q.body);r.status(201).json(await transaction(async c=>{const {rows:[v]}=await c.query('INSERT INTO venues(name) VALUES($1) RETURNING id',[b.name]);for(let row=0;row<b.rows;row++)for(let col=1;col<=b.columns;col++)await c.query('INSERT INTO seats(venue_id,label) VALUES($1,$2)',[v.id,String.fromCharCode(65+row)+col]);return v}))});
+ app.get('/api/admin/venues',async(q,r)=>{await admin(q.headers.authorization);r.json((await pool.query('SELECT * FROM venues ORDER BY id')).rows)});
+ app.post('/api/admin/events',async(q,r)=>{await admin(q.headers.authorization);const b=z.object({venueId:positive,name:z.string().trim().min(1).max(120),startsAt:z.iso.datetime({offset:true}),priceCents:z.number().int().min(0).max(10000000)}).strict().parse(q.body);if(Date.parse(b.startsAt)<=Date.now())throw new Fault(400,'PAST_EVENT');r.status(201).json(await transaction(async c=>{const {rows:[e]}=await c.query('INSERT INTO events(venue_id,name,starts_at,price_cents) VALUES($1,$2,$3,$4) RETURNING id',[b.venueId,b.name,b.startsAt,b.priceCents]);await c.query('INSERT INTO inventory(event_id,venue_id,seat_id) SELECT $1,venue_id,id FROM seats WHERE venue_id=$2',[e.id,b.venueId]);return e}))});
+ app.use(express.static('dist'));app.use((_q,r)=>r.status(404).json({error:'NOT_FOUND'}));
+ app.use((e:unknown,_q:express.Request,r:express.Response,_next:express.NextFunction)=>{const code=(e as {code?:string}).code; if(e instanceof Fault)r.status(e.status).json({error:e.code});else if(e instanceof z.ZodError||e instanceof SyntaxError)r.status(400).json({error:'INVALID_INPUT'});else if(code==='23505')r.status(409).json({error:'DUPLICATE'});else if(code==='23503')r.status(400).json({error:'INVALID_REFERENCE'});else if(['40P01','40001','55P03','57014'].includes(code||''))r.status(503).json({error:'RETRY_LATER'});else{console.error(JSON.stringify({event:'request_failure',code:code||'unknown'}));r.status(500).json({error:'INTERNAL_ERROR'})}});
+ return app;
+}

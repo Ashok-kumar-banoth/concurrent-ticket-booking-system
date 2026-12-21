@@ -21,6 +21,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Start Windows PostgreSQL service
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $svc = Get-Service -Name 'postgresql*' | Select-Object -First 1
+          if (-not $svc) { throw "PostgreSQL service not found" }
+          Start-Service $svc.Name
+          $psql = Get-ChildItem 'C:/Program Files/PostgreSQL/*/bin/psql.exe' | Select-Object -First 1
+          $env:PGPASSWORD = 'postgres'
+          & $psql.FullName -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE booking_ci;"
+          if ($LASTEXITCODE -ne 0) { throw "Unable to create test database" }
+          "TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/booking_ci" >> $env:GITHUB_ENV
       - run: npm test
       - run: npm run benchmark
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,333 @@
+{
+  "environment": {
+    "node": "v24.24.0",
+    "postgres": "19.0",
+    "platform": "linux",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "pool": 20
+  },
+  "protocol": "32 concurrent HTTP clients; reserve then confirm winners; three repeats; hot one seat vs disjoint seats; local loopback; setup excluded",
+  "results": [
+    {
+      "rep": 0,
+      "strategy": "pessimistic",
+      "distinctSeats": 1,
+      "requests": 32,
+      "successes": 1,
+      "conflicts": 31,
+      "elapsedMs": 174.41499699999997,
+      "attemptsPerSecond": 183.47046154523056,
+      "p50Ms": 136.53873699999997,
+      "p95Ms": 162.89802700000007,
+      "successP95Ms": 173.05559100000005,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 1
+      }
+    },
+    {
+      "rep": 0,
+      "strategy": "pessimistic",
+      "distinctSeats": 32,
+      "requests": 32,
+      "successes": 32,
+      "conflicts": 0,
+      "elapsedMs": 113.92420800000014,
+      "attemptsPerSecond": 280.8885008882393,
+      "p50Ms": 104.08672700000011,
+      "p95Ms": 110.33535799999981,
+      "successP95Ms": 110.33535799999981,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 32
+      }
+    },
+    {
+      "rep": 0,
+      "strategy": "optimistic",
+      "distinctSeats": 1,
+      "requests": 32,
+      "successes": 1,
+      "conflicts": 31,
+      "elapsedMs": 47.3722580000001,
+      "attemptsPerSecond": 675.5008384865238,
+      "p50Ms": 37.16815200000019,
+      "p95Ms": 45.690074000000095,
+      "successP95Ms": 46.262813999999935,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 1
+      }
+    },
+    {
+      "rep": 0,
+      "strategy": "optimistic",
+      "distinctSeats": 32,
+      "requests": 32,
+      "successes": 32,
+      "conflicts": 0,
+      "elapsedMs": 97.74683000000005,
+      "attemptsPerSecond": 327.37634560629726,
+      "p50Ms": 88.89340500000003,
+      "p95Ms": 95.32088700000008,
+      "successP95Ms": 95.32088700000008,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 32
+      }
+    },
+    {
+      "rep": 1,
+      "strategy": "optimistic",
+      "distinctSeats": 1,
+      "requests": 32,
+      "successes": 1,
+      "conflicts": 31,
+      "elapsedMs": 48.45043800000008,
+      "attemptsPerSecond": 660.4687454012274,
+      "p50Ms": 39.28555400000005,
+      "p95Ms": 46.690472,
+      "successP95Ms": 47.381807999999864,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 1
+      }
+    },
+    {
+      "rep": 1,
+      "strategy": "optimistic",
+      "distinctSeats": 32,
+      "requests": 32,
+      "successes": 32,
+      "conflicts": 0,
+      "elapsedMs": 86.8406849999999,
+      "attemptsPerSecond": 368.49087498561346,
+      "p50Ms": 76.86771199999998,
+      "p95Ms": 84.28845299999989,
+      "successP95Ms": 84.28845299999989,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 32
+      }
+    },
+    {
+      "rep": 1,
+      "strategy": "pessimistic",
+      "distinctSeats": 1,
+      "requests": 32,
+      "successes": 1,
+      "conflicts": 31,
+      "elapsedMs": 41.62633299999993,
+      "attemptsPerSecond": 768.7441504876265,
+      "p50Ms": 32.45091300000013,
+      "p95Ms": 39.211828000000196,
+      "successP95Ms": 41.05902100000003,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 1
+      }
+    },
+    {
+      "rep": 1,
+      "strategy": "pessimistic",
+      "distinctSeats": 32,
+      "requests": 32,
+      "successes": 32,
+      "conflicts": 0,
+      "elapsedMs": 81.95463100000006,
+      "attemptsPerSecond": 390.4599363030501,
+      "p50Ms": 76.26201500000002,
+      "p95Ms": 79.72585800000002,
+      "successP95Ms": 79.72585800000002,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 32
+      }
+    },
+    {
+      "rep": 2,
+      "strategy": "pessimistic",
+      "distinctSeats": 1,
+      "requests": 32,
+      "successes": 1,
+      "conflicts": 31,
+      "elapsedMs": 45.996291000000156,
+      "attemptsPerSecond": 695.7082691732664,
+      "p50Ms": 38.03142899999989,
+      "p95Ms": 41.76403499999992,
+      "successP95Ms": 44.83683399999995,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 1
+      }
+    },
+    {
+      "rep": 2,
+      "strategy": "pessimistic",
+      "distinctSeats": 32,
+      "requests": 32,
+      "successes": 32,
+      "conflicts": 0,
+      "elapsedMs": 95.973657,
+      "attemptsPerSecond": 333.4248271898194,
+      "p50Ms": 86.17593999999985,
+      "p95Ms": 90.85240900000008,
+      "successP95Ms": 90.85240900000008,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 32
+      }
+    },
+    {
+      "rep": 2,
+      "strategy": "optimistic",
+      "distinctSeats": 1,
+      "requests": 32,
+      "successes": 1,
+      "conflicts": 31,
+      "elapsedMs": 77.99886900000001,
+      "attemptsPerSecond": 410.2623590606166,
+      "p50Ms": 61.36722200000008,
+      "p95Ms": 76.30328399999985,
+      "successP95Ms": 77.24790899999994,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 1
+      }
+    },
+    {
+      "rep": 2,
+      "strategy": "optimistic",
+      "distinctSeats": 32,
+      "requests": 32,
+      "successes": 32,
+      "conflicts": 0,
+      "elapsedMs": 75.25305400000002,
+      "attemptsPerSecond": 425.23191151816894,
+      "p50Ms": 70.67339700000002,
+      "p95Ms": 73.083484,
+      "successP95Ms": 73.083484,
+      "consistency": {
+        "invalid_inventory": 0,
+        "invalid_history": 0,
+        "duplicate_confirmed": 0,
+        "confirmed": 32
+      }
+    }
+  ],
+  "indexed": {
+    "Plan": {
+      "Node Type": "Index Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Scan Direction": "Forward",
+      "Index Name": "inventory_pkey",
+      "Relation Name": "inventory",
+      "Alias": "inventory",
+      "Startup Cost": 0.28,
+      "Total Cost": 8.3,
+      "Plan Rows": 1,
+      "Plan Width": 50,
+      "Actual Startup Time": 0.016,
+      "Actual Total Time": 0.017,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Disabled": false,
+      "Index Cond": "((event_id = 13) AND (seat_id = 3961))",
+      "Rows Removed by Index Recheck": 0,
+      "Index Searches": 1,
+      "Shared Hit Blocks": 5,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0
+    },
+    "Planning": {
+      "Shared Hit Blocks": 40,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0
+    },
+    "Planning Time": 0.113,
+    "Triggers": [],
+    "Execution Time": 0.029
+  },
+  "sequential": {
+    "Plan": {
+      "Node Type": "Seq Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Relation Name": "inventory",
+      "Alias": "inventory",
+      "Startup Cost": 0,
+      "Total Cost": 169.4,
+      "Plan Rows": 1,
+      "Plan Width": 50,
+      "Actual Startup Time": 0.36,
+      "Actual Total Time": 0.542,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Disabled": false,
+      "Filter": "((event_id = 13) AND (seat_id = 3961))",
+      "Rows Removed by Filter": 6959,
+      "Shared Hit Blocks": 109,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0
+    },
+    "Planning": {
+      "Shared Hit Blocks": 0,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0
+    },
+    "Planning Time": 0.028,
+    "Triggers": [],
+    "Execution Time": 0.549
+  }
+}
